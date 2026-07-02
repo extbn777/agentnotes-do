@@ -4,6 +4,11 @@ import { useMemo, useState } from "react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+import {
+  CONSULTATION_FIELD_KEYS,
+  CONSULTATION_FIELD_LABELS,
+  type ConsultationFieldKey,
+} from "@/lib/consultation-fields"
 
 interface TranscriptField {
   id: string
@@ -21,44 +26,23 @@ interface SectionedTranscriptEditorProps {
 /**
  * Schema de campos fijos esperados por la plantilla del doctor
  */
-const TRANSCRIPT_SCHEMA: TranscriptField[] = [
-  {
-    id: "motivo_consulta",
-    label: "Motivo de Consulta",
-    placeholder: "¿Cuál es el motivo principal de la consulta?",
-    value: "",
-  },
-  {
-    id: "enfermedad_actual",
-    label: "Enfermedad Actual",
-    placeholder: "Descripción de la condición actual del paciente...",
-    value: "",
-  },
-  {
-    id: "estado_general",
-    label: "Estado General",
-    placeholder: "Observaciones sobre el estado general del paciente...",
-    value: "",
-  },
-  {
-    id: "diagnosticos",
-    label: "Diagnósticos",
-    placeholder: "Diagnósticos identificados...",
-    value: "",
-  },
-  {
-    id: "conducta",
-    label: "Conducta / Plan de Tratamiento",
-    placeholder: "Plan de tratamiento y recomendaciones...",
-    value: "",
-  },
-  {
-    id: "medicamentos",
-    label: "Medicamentos",
-    placeholder: "Medicamentos prescritos...",
-    value: "",
-  },
-]
+const TRANSCRIPT_SCHEMA: TranscriptField[] = CONSULTATION_FIELD_KEYS.map((key) => ({
+  id: key,
+  label: CONSULTATION_FIELD_LABELS[key],
+  placeholder:
+    key === "motivo_consulta"
+      ? "¿Cuál es el motivo principal de la consulta?"
+      : key === "enfermedad_actual"
+        ? "Descripción de la condición actual del paciente..."
+        : key === "estado_general"
+          ? "Observaciones sobre el estado general del paciente..."
+          : key === "diagnosticos"
+            ? "Diagnósticos identificados..."
+            : key === "conducta"
+              ? "Plan de tratamiento y recomendaciones..."
+              : "Medicamentos prescritos...",
+  value: "",
+}))
 
 export function SectionedTranscriptEditor({
   initialData = {},

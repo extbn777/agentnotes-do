@@ -24,7 +24,7 @@ export function NavProjects({
   projects,
   label = "Projects",
 }: {
-  projects: {
+  projects: readonly {
     name: string
     url: string
     icon: React.ReactNode

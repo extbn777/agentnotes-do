@@ -8,17 +8,16 @@ import { Input } from "@/components/ui/input"
 import { AlertCircle, CheckCircle, Loader2, Download } from "lucide-react"
 import { AudioBottomBar } from "@/components/audio/audio-bottom-bar"
 import { SectionedTranscriptEditor } from "@/components/transcript/sectioned-transcript-editor"
-import type { TranscriptionOutput } from "@/baml_client/types"
+import type { ConsultationOutput } from "@/lib/bamlClient"
 import {
   type UploadedTemplate,
   TemplateUpload,
 } from "@/components/templates/template-upload"
+import { normalizeStructuredFields } from "@/lib/consultation-fields"
 
 const toTranscriptionRecord = (
-  data: TranscriptionOutput
-): Record<string, string> => ({
-  ...data,
-})
+  data: ConsultationOutput
+): Record<string, string> => normalizeStructuredFields(data.structured_fields)
 
 export function NuevaConsultaClient() {
   const [selectedPatient, setSelectedPatient] = useState<string | null>(null)

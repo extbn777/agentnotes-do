@@ -24,7 +24,7 @@ import { toBamlError, BamlStream, BamlAbortError, Collector, ClientRegistry } fr
 import type { Checked, Check, RecursivePartialNull as MovedRecursivePartialNull } from "./types"
 import type { partial_types } from "./partial_types"
 import type * as types from "./types"
-import type {TranscriptionOutput} from "./types"
+import type {ConsultationOutput} from "./types"
 import type TypeBuilder from "./type_builder"
 import { AsyncHttpRequest, AsyncHttpStreamRequest } from "./async_request"
 import { LlmResponseParser, LlmStreamParser } from "./parser"
@@ -97,10 +97,10 @@ export type RecursivePartialNull<T> = MovedRecursivePartialNull<T>
         }
 
         
-        async TranscribeAudio(
-        audio_text: string,
+        async TranscribeConsultation(
+        audio: Audio,fields_schema: string,
         __baml_options__?: BamlCallOptions<never>
-        ): Promise<types.TranscriptionOutput> {
+        ): Promise<types.ConsultationOutput> {
           try {
           const __options__ = { ...this.bamlOptions, ...(__baml_options__ || {}) }
           const __signal__ = __options__.signal;
@@ -111,8 +111,8 @@ export type RecursivePartialNull<T> = MovedRecursivePartialNull<T>
 
           // Check if onTick is provided - route through streaming if so
           if (__options__.onTick) {
-          const __stream__ = this.stream.TranscribeAudio(
-          audio_text,
+          const __stream__ = this.stream.TranscribeConsultation(
+          audio,fields_schema,
           __baml_options__
           );
 
@@ -134,9 +134,9 @@ export type RecursivePartialNull<T> = MovedRecursivePartialNull<T>
             }
 
             const __raw__ = await this.runtime.callFunction(
-            "TranscribeAudio",
+            "TranscribeConsultation",
             {
-            "audio_text": audio_text
+            "audio": audio,"fields_schema": fields_schema
             },
             this.ctxManager.cloneContext(),
             __options__.tb?.__tb(),
@@ -147,7 +147,7 @@ export type RecursivePartialNull<T> = MovedRecursivePartialNull<T>
             __signal__,
             __options__.watchers,
             )
-            return __raw__.parsed(false) as types.TranscriptionOutput
+            return __raw__.parsed(false) as types.ConsultationOutput
             } catch (error) {
             throw toBamlError(error);
             }
@@ -167,10 +167,10 @@ export type RecursivePartialNull<T> = MovedRecursivePartialNull<T>
             }
 
             
-            TranscribeAudio(
-            audio_text: string,
+            TranscribeConsultation(
+            audio: Audio,fields_schema: string,
             __baml_options__?: BamlCallOptions<never>
-            ): BamlStream<partial_types.TranscriptionOutput, types.TranscriptionOutput>
+            ): BamlStream<partial_types.ConsultationOutput, types.ConsultationOutput>
               {
               try {
               const __options__ = { ...this.bamlOptions, ...(__baml_options__ || {}) }
@@ -196,7 +196,7 @@ export type RecursivePartialNull<T> = MovedRecursivePartialNull<T>
               try {
               __options__.onTick!("Unknown", __log__);
               } catch (error) {
-              console.error("Error in onTick callback for TranscribeAudio", error);
+              console.error("Error in onTick callback for TranscribeConsultation", error);
               }
               }
               };
@@ -215,9 +215,9 @@ export type RecursivePartialNull<T> = MovedRecursivePartialNull<T>
                 }
 
                 const __raw__ = this.runtime.streamFunction(
-                "TranscribeAudio",
+                "TranscribeConsultation",
                 {
-                "audio_text": audio_text
+                "audio": audio,"fields_schema": fields_schema
                 },
                 undefined,
                 this.ctxManager.cloneContext(),
@@ -229,10 +229,10 @@ export type RecursivePartialNull<T> = MovedRecursivePartialNull<T>
                 __signal__,
                 __onTickWrapper__,
                 )
-                return new BamlStream<partial_types.TranscriptionOutput, types.TranscriptionOutput>(
+                return new BamlStream<partial_types.ConsultationOutput, types.ConsultationOutput>(
                   __raw__,
-                  (a): partial_types.TranscriptionOutput => a,
-                  (a): types.TranscriptionOutput => a,
+                  (a): partial_types.ConsultationOutput => a,
+                  (a): types.ConsultationOutput => a,
                   this.ctxManager.cloneContext(),
                   __options__.signal,
                   )

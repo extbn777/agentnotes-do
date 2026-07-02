@@ -6,9 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "smoke:audio": "node scripts/smoke-audio-flow.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1070.0",
+    "@aws-sdk/s3-request-presigner": "3.1070.0",
     "@boundaryml/baml-linux-x64-gnu": "0.222.0",
     "@edgestore/react": "^0.7.0",
     "@edgestore/server": "^0.7.0",

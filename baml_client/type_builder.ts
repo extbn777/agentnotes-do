@@ -27,14 +27,14 @@ export { FieldType, EnumBuilder, ClassBuilder }
 export default class TypeBuilder {
     private tb: _TypeBuilder;
     
-    TranscriptionOutput: ClassViewer<'TranscriptionOutput', "motivo_consulta" | "enfermedad_actual" | "estado_general" | "diagnosticos" | "conducta" | "medicamentos">;
+    ConsultationOutput: ClassViewer<'ConsultationOutput', "transcript_final" | "structured_fields" | "warnings" | "missing_fields" | "uncertain_fields">;
     
     
 
     constructor() {
         this.tb = new _TypeBuilder({
           classes: new Set([
-            "TranscriptionOutput",
+            "ConsultationOutput",
           ]),
           enums: new Set([
             
@@ -42,8 +42,8 @@ export default class TypeBuilder {
           runtime: DO_NOT_USE_DIRECTLY_UNLESS_YOU_KNOW_WHAT_YOURE_DOING_RUNTIME
         });
         
-        this.TranscriptionOutput = this.tb.classViewer("TranscriptionOutput", [
-          "motivo_consulta","enfermedad_actual","estado_general","diagnosticos","conducta","medicamentos",
+        this.ConsultationOutput = this.tb.classViewer("ConsultationOutput", [
+          "transcript_final","structured_fields","warnings","missing_fields","uncertain_fields",
         ]);
         
         

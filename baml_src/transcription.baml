@@ -1,31 +1,21 @@
-// Structured transcription output class
-class TranscriptionOutput {
-  motivo_consulta string @description("Reason for visit / Chief complaint")
-  enfermedad_actual string @description("Current illness or condition")
-  estado_general string @description("Patient's general state/appearance")
-  diagnosticos string @description("Identified diagnoses")
-  conducta string @description("Treatment plan and recommendations")
-  medicamentos string @description("Prescribed medications")
+class ConsultationOutput {
+  transcript_final string @description("Full verbatim transcription")
+  structured_fields map<string, string> @description("Clinical fields extracted")
+  warnings string[] @description("Clinical flags or alerts")
+  missing_fields string[] @description("Fields mentioned but unclear")
+  uncertain_fields string[] @description("Low-confidence extractions")
 }
 
-// Main transcription function - structures audio into medical record fields
-function TranscribeAudio(audio_text: string) -> TranscriptionOutput {
+function TranscribeConsultation(audio: audio, fields_schema: string) -> ConsultationOutput {
   client GoogleGeminiClient
   prompt #"
-    The transcribed audio corresponds to a physician dictating a clinical summary after evaluating the patient.
+    You are processing a clinical consultation audio recording.
+    Transcribe completely and extract structured fields.
 
-    Preserve all clinically relevant findings exactly as stated.
+    Fields to extract: {{ fields_schema }}
 
-    Do not assume that missing information is irrelevant.
+    Audio: {{ audio }}
 
-    If a finding cannot be clearly assigned to a field, place it in the most appropriate field rather than omitting it.
-
-    Prioritize completeness over summarization.
-    
     {{ ctx.output_format }}
-    
-    ## Transcribed Audio:
-    
-    {{ audio_text }}
   "#
 }

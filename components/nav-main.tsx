@@ -24,12 +24,12 @@ export function NavMain({
   items,
   label = "Platform",
 }: {
-  items: {
+  items: readonly {
     title: string
     url: string
     icon: React.ReactNode
     isActive?: boolean
-    items?: {
+    items?: readonly {
       title: string
       url: string
     }[]

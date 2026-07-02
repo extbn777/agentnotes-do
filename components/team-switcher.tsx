@@ -21,7 +21,7 @@ import { ChevronsUpDownIcon, PlusIcon } from "lucide-react"
 export function TeamSwitcher({
   teams,
 }: {
-  teams: {
+  teams: readonly {
     name: string
     logo: React.ComponentType<{ className?: string }>
     plan: string

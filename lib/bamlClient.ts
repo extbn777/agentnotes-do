@@ -5,7 +5,9 @@
  * Uses Google Gemini for transcription and structuring.
  */
 
+import { Audio } from '@boundaryml/baml'
 import { b as bamlClient } from '../baml_client'
+import { normalizeStructuredFields } from './consultation-fields'
 
 /**
  * Validate that required environment variables are set
@@ -22,17 +24,12 @@ export function validateBAMLEnvironment() {
   }
 }
 
-/**
- * Type for transcription output from BAML
- * Note: diagnosticos is without accent (BAML limitation)
- */
-export interface TranscriptionOutput {
-  motivo_consulta: string
-  enfermedad_actual: string
-  estado_general: string
-  diagnosticos: string
-  conducta: string
-  medicamentos: string
+export interface ConsultationOutput {
+  transcript_final: string
+  structured_fields: Record<string, string>
+  warnings: string[]
+  missing_fields: string[]
+  uncertain_fields: string[]
 }
 
 /**
@@ -43,10 +40,43 @@ export function getBAMLClient() {
   return bamlClient
 }
 
-/**
- * Call the TranscribeAudio function from BAML
- */
-export async function transcribeAudioWithBAML(audioText: string) {
+function normalizeAudioMediaType(contentType?: string) {
+  const mediaType = contentType?.split(';')[0]?.trim().toLowerCase()
+
+  if (!mediaType) {
+    return undefined
+  }
+
+  // Some browser/recorder combinations label audio-only WebM as video/webm.
+  if (mediaType === 'video/webm') {
+    return 'audio/webm'
+  }
+
+  if (mediaType === 'audio/wav' || mediaType === 'audio/wave') {
+    return 'audio/x-wav'
+  }
+
+  if (mediaType === 'audio/mp3') {
+    return 'audio/mpeg'
+  }
+
+  return mediaType
+}
+
+export async function transcribeConsultationWithBAML(
+  audioBase64: string,
+  fieldsSchema: string,
+  contentType?: string
+) {
   const client = getBAMLClient()
-  return client.TranscribeAudio(audioText)
+  const mediaType = normalizeAudioMediaType(contentType) ?? 'audio/webm'
+  const result = await client.TranscribeConsultation(
+    Audio.fromBase64(mediaType, audioBase64),
+    fieldsSchema
+  )
+
+  return {
+    ...result,
+    structured_fields: normalizeStructuredFields(result.structured_fields),
+  } satisfies ConsultationOutput
 }

@@ -22,7 +22,7 @@ import type { BamlRuntime, BamlCtxManager, Image, Audio, Pdf, Video } from "@bou
 import { toBamlError, HTTPRequest, ClientRegistry } from "@boundaryml/baml"
 import type { Checked, Check } from "./types"
 import type * as types from "./types"
-import type {TranscriptionOutput} from "./types"
+import type {ConsultationOutput} from "./types"
 import type TypeBuilder from "./type_builder"
 import type * as events from "./events"
 
@@ -38,8 +38,8 @@ export class HttpRequest {
   constructor(private runtime: BamlRuntime, private ctxManager: BamlCtxManager) {}
 
   
-  TranscribeAudio(
-      audio_text: string,
+  TranscribeConsultation(
+      audio: Audio,fields_schema: string,
       __baml_options__?: BamlCallOptions<never>
   ): HTTPRequest {
     try {
@@ -56,9 +56,9 @@ export class HttpRequest {
       }
 
       return this.runtime.buildRequestSync(
-        "TranscribeAudio",
+        "TranscribeConsultation",
         {
-          "audio_text": audio_text
+          "audio": audio,"fields_schema": fields_schema
         },
         this.ctxManager.cloneContext(),
         __baml_options__?.tb?.__tb(),
@@ -77,8 +77,8 @@ export class HttpStreamRequest {
   constructor(private runtime: BamlRuntime, private ctxManager: BamlCtxManager) {}
 
   
-  TranscribeAudio(
-      audio_text: string,
+  TranscribeConsultation(
+      audio: Audio,fields_schema: string,
       __baml_options__?: BamlCallOptions<never>
   ): HTTPRequest {
     try {
@@ -95,9 +95,9 @@ export class HttpStreamRequest {
       }
 
       return this.runtime.buildRequestSync(
-        "TranscribeAudio",
+        "TranscribeConsultation",
         {
-          "audio_text": audio_text
+          "audio": audio,"fields_schema": fields_schema
         },
         this.ctxManager.cloneContext(),
         __baml_options__?.tb?.__tb(),

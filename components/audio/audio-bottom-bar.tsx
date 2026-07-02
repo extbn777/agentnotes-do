@@ -21,7 +21,7 @@ import { Separator } from "@/components/ui/separator"
 import { Disc, Pause, Play, Trash2, Sparkles, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTranscribe } from "@/lib/hooks/useTranscribe"
-import type { TranscriptionOutput } from "@/baml_client/types"
+import type { ConsultationOutput } from "@/lib/bamlClient"
 
 type RecordingState =
   | "idle"
@@ -32,57 +32,10 @@ type RecordingState =
   | "playing"
   | "transcribing"
 
-interface BrowserSpeechRecognitionAlternative {
-  transcript: string
-}
-
-interface BrowserSpeechRecognitionResult {
-  isFinal: boolean
-  length: number
-  [index: number]: BrowserSpeechRecognitionAlternative
-}
-
-interface BrowserSpeechRecognitionResultList {
-  length: number
-  [index: number]: BrowserSpeechRecognitionResult
-}
-
-interface BrowserSpeechRecognitionEvent {
-  resultIndex: number
-  results: BrowserSpeechRecognitionResultList
-}
-
-interface BrowserSpeechRecognitionErrorEvent {
-  error: string
-}
-
-interface BrowserSpeechRecognition {
-  continuous: boolean
-  interimResults: boolean
-  lang: string
-  onresult: ((event: BrowserSpeechRecognitionEvent) => void) | null
-  onerror: ((event: BrowserSpeechRecognitionErrorEvent) => void) | null
-  onend: (() => void) | null
-  start: () => void
-  stop: () => void
-  abort: () => void
-}
-
-interface BrowserSpeechRecognitionConstructor {
-  new (): BrowserSpeechRecognition
-}
-
-declare global {
-  interface Window {
-    SpeechRecognition?: BrowserSpeechRecognitionConstructor
-    webkitSpeechRecognition?: BrowserSpeechRecognitionConstructor
-  }
-}
-
 interface AudioBottomBarProps {
   onAudioRecorded?: (blob: Blob) => void
   onTranscriptionStart?: () => void
-  onTranscriptionComplete?: (data: TranscriptionOutput) => void
+  onTranscriptionComplete?: (data: ConsultationOutput) => void
   onTranscriptionError?: (error: Error) => void
   disabled?: boolean
 }
@@ -98,17 +51,16 @@ export function AudioBottomBar({
   const [isMuted, setIsMuted] = useState(false)
   const [state, setState] = useState<RecordingState>("idle")
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null)
-  const [speechError, setSpeechError] = useState<string | null>(null)
-  const [capturedTranscript, setCapturedTranscript] = useState("")
+  const [transcriptionError, setTranscriptionError] = useState<string | null>(null)
 
-  const { transcribe: transcribeAudio, isLoading: isTranscribing } = useTranscribe({
+  const { transcribeAudio, isLoading: isTranscribing } = useTranscribe({
     onSuccess: (data) => {
       setState("recorded")
       onTranscriptionComplete?.(data)
     },
     onError: (error) => {
       setState("recorded")
-      setSpeechError(error.message)
+      setTranscriptionError(error.message)
       onTranscriptionError?.(error)
       console.error("Transcription error:", error)
     },
@@ -118,28 +70,8 @@ export function AudioBottomBar({
   const mediaStreamRef = useRef<MediaStream | null>(null)
   const audioChunksRef = useRef<Blob[]>([])
   const audioElementRef = useRef<HTMLAudioElement | null>(null)
-  const speechRecognitionRef = useRef<BrowserSpeechRecognition | null>(null)
-  const finalTranscriptRef = useRef("")
-  const transcriptRef = useRef("")
   const stopResolverRef = useRef<((blob: Blob | null) => void) | null>(null)
   const discardOnStopRef = useRef(false)
-
-  const stopSpeechRecognition = useCallback((mode: "stop" | "abort" = "stop") => {
-    const recognition = speechRecognitionRef.current
-
-    if (!recognition) {
-      return
-    }
-
-    speechRecognitionRef.current = null
-
-    if (mode === "abort") {
-      recognition.abort()
-      return
-    }
-
-    recognition.stop()
-  }, [])
 
   const cleanupAudioPlayback = useCallback(() => {
     if (audioElementRef.current) {
@@ -158,91 +90,19 @@ export function AudioBottomBar({
   const resetRecordingData = useCallback(() => {
     setAudioBlob(null)
     audioChunksRef.current = []
-    finalTranscriptRef.current = ""
-    transcriptRef.current = ""
-    setCapturedTranscript("")
-  }, [])
-
-  const startSpeechRecognition = useCallback(() => {
-    const SpeechRecognitionConstructor =
-      window.SpeechRecognition ?? window.webkitSpeechRecognition
-
-    if (!SpeechRecognitionConstructor) {
-      setSpeechError(
-        "Este navegador no soporta reconocimiento de voz en vivo. Usa Chrome o Edge para transcribir despues de grabar."
-      )
-      return
-    }
-
-    const recognition = new SpeechRecognitionConstructor()
-    speechRecognitionRef.current = recognition
-    recognition.continuous = true
-    recognition.interimResults = true
-    recognition.lang = "es-ES"
-
-    recognition.onresult = (event) => {
-      let nextFinalTranscript = finalTranscriptRef.current
-      let interimTranscript = ""
-
-      for (let index = event.resultIndex; index < event.results.length; index += 1) {
-        const result = event.results[index]
-        const transcriptSegment = result[0]?.transcript?.trim()
-
-        if (!transcriptSegment) {
-          continue
-        }
-
-        if (result.isFinal) {
-          nextFinalTranscript = `${nextFinalTranscript} ${transcriptSegment}`.trim()
-        } else {
-          interimTranscript = `${interimTranscript} ${transcriptSegment}`.trim()
-        }
-      }
-
-      const mergedTranscript = `${nextFinalTranscript} ${interimTranscript}`.trim()
-      finalTranscriptRef.current = nextFinalTranscript
-      transcriptRef.current = mergedTranscript
-      setCapturedTranscript(mergedTranscript)
-    }
-
-    recognition.onerror = (event) => {
-      if (event.error === "aborted") {
-        return
-      }
-
-      const message =
-        event.error === "no-speech"
-          ? "No se detecto voz durante la grabacion."
-          : event.error === "audio-capture"
-            ? "No se pudo acceder al microfono para transcribir."
-            : event.error === "not-allowed"
-              ? "El navegador bloqueo el permiso para transcribir audio."
-              : `Error al transcribir el audio: ${event.error}`
-
-      setSpeechError(message)
-    }
-
-    recognition.onend = () => {
-      if (speechRecognitionRef.current === recognition) {
-        speechRecognitionRef.current = null
-      }
-    }
-
-    recognition.start()
   }, [])
 
   useEffect(() => {
     return () => {
-      stopSpeechRecognition("abort")
       cleanupAudioPlayback()
       cleanupMediaStream()
     }
-  }, [cleanupAudioPlayback, cleanupMediaStream, stopSpeechRecognition])
+  }, [cleanupAudioPlayback, cleanupMediaStream])
 
   const startRecording = useCallback(async () => {
     try {
       setState("loading")
-      setSpeechError(null)
+      setTranscriptionError(null)
       resetRecordingData()
       discardOnStopRef.current = false
 
@@ -262,7 +122,6 @@ export function AudioBottomBar({
       }
 
       mediaRecorder.onstop = () => {
-        stopSpeechRecognition()
         cleanupMediaStream()
 
         const shouldDiscard = discardOnStopRef.current
@@ -283,41 +142,36 @@ export function AudioBottomBar({
         }
 
         setAudioBlob(blob)
-        setCapturedTranscript(transcriptRef.current.trim())
         setState("recorded")
         onAudioRecorded?.(blob)
         stopResolverRef.current?.(blob)
         stopResolverRef.current = null
       }
 
-      startSpeechRecognition()
       mediaRecorder.start()
       setState("recording")
     } catch (error) {
       console.error("Error starting recording:", error)
-      stopSpeechRecognition("abort")
       cleanupMediaStream()
-      setSpeechError("No se pudo iniciar la grabacion.")
+      setTranscriptionError("No se pudo iniciar la grabacion.")
       setState("idle")
     }
-  }, [cleanupMediaStream, onAudioRecorded, resetRecordingData, selectedDevice, startSpeechRecognition, stopSpeechRecognition])
+  }, [cleanupMediaStream, onAudioRecorded, resetRecordingData, selectedDevice])
 
   const pauseRecording = useCallback(() => {
     if (mediaRecorderRef.current?.state === "recording") {
       mediaRecorderRef.current.pause()
-      stopSpeechRecognition()
       setState("paused")
     }
-  }, [stopSpeechRecognition])
+  }, [])
 
   const resumeRecording = useCallback(() => {
     if (mediaRecorderRef.current?.state === "paused") {
-      setSpeechError(null)
-      startSpeechRecognition()
+      setTranscriptionError(null)
       mediaRecorderRef.current.resume()
       setState("recording")
     }
-  }, [startSpeechRecognition])
+  }, [])
 
   const finalizeRecording = useCallback(async () => {
     if (!mediaRecorderRef.current || mediaRecorderRef.current.state === "inactive") {
@@ -355,7 +209,6 @@ export function AudioBottomBar({
 
   const deleteRecording = useCallback(() => {
     cleanupAudioPlayback()
-    stopSpeechRecognition("abort")
 
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       discardOnStopRef.current = true
@@ -366,8 +219,8 @@ export function AudioBottomBar({
       setState("idle")
     }
 
-    setSpeechError(null)
-  }, [cleanupAudioPlayback, cleanupMediaStream, resetRecordingData, stopSpeechRecognition])
+    setTranscriptionError(null)
+  }, [cleanupAudioPlayback, cleanupMediaStream, resetRecordingData])
 
   const handleTranscription = useCallback(async () => {
     let currentAudioBlob = audioBlob
@@ -380,28 +233,16 @@ export function AudioBottomBar({
       return
     }
 
-    const audioText = transcriptRef.current.trim()
-
-    if (!audioText) {
-      const error = new Error(
-        "No hay texto transcrito disponible. Vuelve a grabar usando un navegador compatible con reconocimiento de voz."
-      )
-
-      setSpeechError(error.message)
-      onTranscriptionError?.(error)
-      return
-    }
-
     setState("transcribing")
-    setSpeechError(null)
+    setTranscriptionError(null)
     onTranscriptionStart?.()
 
     try {
-      await transcribeAudio(audioText)
+      await transcribeAudio(currentAudioBlob)
     } catch (error) {
       const transcriptionError =
         error instanceof Error ? error : new Error("Error desconocido al transcribir")
-      setSpeechError(transcriptionError.message)
+      setTranscriptionError(transcriptionError.message)
       onTranscriptionError?.(transcriptionError)
       console.error("Error in transcription:", transcriptionError)
       setState("recorded")
@@ -569,7 +410,7 @@ export function AudioBottomBar({
                 <AlertDialogHeader>
                   <AlertDialogTitle>Eliminar audio grabado</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Esta acción descartará el audio y el texto capturado de esta consulta. No se podrá recuperar.
+                    Esta acción descartará el audio grabado de esta consulta. No se podrá recuperar.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -599,15 +440,9 @@ export function AudioBottomBar({
         </div>
       </div>
 
-      {(capturedTranscript || speechError) && (
+      {transcriptionError && (
         <div className="border-t px-3 py-2">
-          {speechError ? (
-            <p className="text-sm text-destructive">{speechError}</p>
-          ) : (
-            <p className="line-clamp-2 text-sm text-muted-foreground">
-              Texto capturado: {capturedTranscript}
-            </p>
-          )}
+          <p className="text-sm text-destructive">{transcriptionError}</p>
         </div>
       )}
       </Card>

@@ -47,12 +47,11 @@ export function all_succeeded<CheckName extends string>(checks: Record<CheckName
 export function get_checks<CheckName extends string>(checks: Record<CheckName, Check>): Check[] {
     return Object.values(checks)
 }
-export interface TranscriptionOutput {
-  motivo_consulta: string
-  enfermedad_actual: string
-  estado_general: string
-  diagnosticos: string
-  conducta: string
-  medicamentos: string
+export interface ConsultationOutput {
+  transcript_final: string
+  structured_fields: Record<string, string>
+  warnings: string[]
+  missing_fields: string[]
+  uncertain_fields: string[]
   
 }

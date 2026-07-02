@@ -20,7 +20,7 @@ $ pnpm add @boundaryml/baml
 
 import type { Image, Audio, Pdf, Video } from "@boundaryml/baml"
 import type { Checked, Check } from "./types"
-import type {  TranscriptionOutput } from "./types"
+import type {  ConsultationOutput } from "./types"
 import type * as types from "./types"
 
 /******************************************************************************
@@ -36,12 +36,11 @@ export interface StreamState<T> {
 }
 
 export namespace partial_types {
-    export interface TranscriptionOutput {
-      motivo_consulta?: string | null
-      enfermedad_actual?: string | null
-      estado_general?: string | null
-      diagnosticos?: string | null
-      conducta?: string | null
-      medicamentos?: string | null
+    export interface ConsultationOutput {
+      transcript_final?: string | null
+      structured_fields: Record<string, string>
+      warnings: string[]
+      missing_fields: string[]
+      uncertain_fields: string[]
     }
 }

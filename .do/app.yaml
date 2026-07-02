@@ -1,0 +1,86 @@
+name: agentnotes
+region: nyc
+
+services:
+  - name: agentnotes
+    github:
+      repo: StudentCristian/AgentNote
+      branch: main
+      deploy_on_push: false
+    source_dir: /
+    environment_slug: node-js
+    build_command: pnpm install && pnpm exec baml-cli generate --from baml_src && pnpm build
+    run_command: pnpm start
+    http_port: 3000
+    instance_size_slug: basic-xxs
+    instance_count: 1
+    health_check:
+      http_path: /api/health
+      initial_delay_seconds: 30
+      period_seconds: 10
+      timeout_seconds: 5
+      failure_threshold: 3
+    envs:
+      - key: NODE_ENV
+        scope: RUN_AND_BUILD_TIME
+        value: production
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        value: ${agentnotes-db.DATABASE_URL}
+      - key: GOOGLE_AI_API_KEY
+        scope: RUN_TIME
+        type: SECRET
+        value: ${GOOGLE_AI_API_KEY}
+      - key: DO_SPACES_KEY
+        scope: RUN_TIME
+        type: SECRET
+        value: ${DO_SPACES_KEY}
+      - key: DO_SPACES_SECRET
+        scope: RUN_TIME
+        type: SECRET
+        value: ${DO_SPACES_SECRET}
+      - key: DO_SPACES_BUCKET
+        scope: RUN_TIME
+        value: agentnotes-audio-prod
+      - key: DO_SPACES_REGION
+        scope: RUN_TIME
+        value: ${DO_SPACES_REGION}
+      - key: DO_SPACES_ENDPOINT
+        scope: RUN_TIME
+        value: https://${DO_SPACES_REGION}.digitaloceanspaces.com
+
+databases:
+  - name: agentnotes-db
+    engine: PG
+    version: "16"
+    production: false
+    cluster_name: agentnotes-db-cluster
+
+domains:
+  - domain: ${APP_DOMAIN}
+    type: PRIMARY
+    minimum_tls_version: "1.2"
+
+ingress:
+  rules:
+    - match:
+        path:
+          prefix: /
+      component:
+        name: agentnotes
+      cors:
+        allow_origins:
+          - exact: https://${APP_DOMAIN}
+        allow_methods:
+          - GET
+          - POST
+          - PUT
+          - OPTIONS
+        allow_headers:
+          - Content-Type
+          - x-amz-acl
+        max_age: 1h
+
+alerts:
+  - rule: DEPLOYMENT_FAILED
+  - rule: DOMAIN_FAILED

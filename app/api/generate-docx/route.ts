@@ -64,11 +64,14 @@ export async function POST(request: NextRequest) {
     document.render(normalizedFields)
 
     const generatedBuffer = document.getZip().generate({ type: "nodebuffer" })
+    const responseBytes = new Uint8Array(generatedBuffer.byteLength)
+    responseBytes.set(generatedBuffer)
+    const responseBody = responseBytes.buffer
     const fileName = buildDownloadFileName(
       typeof patientData?.nombre === "string" ? patientData.nombre : undefined
     )
 
-    return new NextResponse(generatedBuffer, {
+    return new Response(responseBody, {
       status: 200,
       headers: {
         "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",

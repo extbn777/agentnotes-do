@@ -1,0 +1,10 @@
+{
+  "CORSRules": [
+    {
+      "AllowedOrigins": ["https://${APP_DOMAIN}"],
+      "AllowedMethods": ["PUT", "OPTIONS"],
+      "AllowedHeaders": ["Content-Type", "x-amz-acl"],
+      "MaxAgeSeconds": 3600
+    }
+  ]
+}

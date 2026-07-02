@@ -15,7 +15,7 @@ export function NavSecondary({
   items,
   ...props
 }: {
-  items: {
+  items: readonly {
     title: string
     url: string
     icon: React.ReactNode

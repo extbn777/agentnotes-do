@@ -23,7 +23,7 @@ import type { BamlRuntime, BamlCtxManager, Image, Audio, Pdf, Video, FunctionLog
 import { toBamlError, HTTPRequest, ClientRegistry } from "@boundaryml/baml"
 import type { Checked, Check } from "./types"
 import type * as types from "./types"
-import type {TranscriptionOutput} from "./types"
+import type {ConsultationOutput} from "./types"
 import type TypeBuilder from "./type_builder"
 import type * as events from "./events"
 
@@ -42,8 +42,8 @@ env?: Record<string, string | undefined>
   constructor(private runtime: BamlRuntime, private ctxManager: BamlCtxManager) {}
 
   
-  async TranscribeAudio(
-  audio_text: string,
+  async TranscribeConsultation(
+  audio: Audio,fields_schema: string,
   __baml_options__?: BamlCallOptions<never>
   ): Promise<HTTPRequest> {
     try {
@@ -60,9 +60,9 @@ env?: Record<string, string | undefined>
       }
 
       return await this.runtime.buildRequest(
-      "TranscribeAudio",
+      "TranscribeConsultation",
       {
-      "audio_text": audio_text
+      "audio": audio,"fields_schema": fields_schema
       },
       this.ctxManager.cloneContext(),
       __baml_options__?.tb?.__tb(),
@@ -81,8 +81,8 @@ env?: Record<string, string | undefined>
       constructor(private runtime: BamlRuntime, private ctxManager: BamlCtxManager) {}
 
       
-      async TranscribeAudio(
-      audio_text: string,
+      async TranscribeConsultation(
+      audio: Audio,fields_schema: string,
       __baml_options__?: BamlCallOptions<never>
       ): Promise<HTTPRequest> {
         try {
@@ -99,9 +99,9 @@ env?: Record<string, string | undefined>
           }
 
           return await this.runtime.buildRequest(
-          "TranscribeAudio",
+          "TranscribeConsultation",
           {
-          "audio_text": audio_text
+          "audio": audio,"fields_schema": fields_schema
           },
           this.ctxManager.cloneContext(),
           __baml_options__?.tb?.__tb(),
