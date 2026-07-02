@@ -1,6 +1,7 @@
 export const runtime = 'nodejs'
 
 import { randomUUID } from 'node:crypto'
+import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
@@ -30,6 +31,12 @@ function createS3Client(endpoint: string) {
 
 export async function POST(request: NextRequest) {
   try {
+    const { userId } = await auth()
+
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     const payload = uploadUrlSchema.parse(await request.json())
     const bucket = getSpacesBucket()
     const endpoint = getSpacesPublicEndpoint()

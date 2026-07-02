@@ -80,11 +80,6 @@ const data = {
       icon: React.createElement(SendIcon),
     },
   ],
-  user: {
-    name: "Dr. Efraín Román",
-    email: "MVP local",
-    avatar: "",
-  },
 } as const
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
@@ -105,7 +100,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavSecondary items={data.navSecondary} className="mt-auto" />
       </SidebarContent>
       <SidebarFooter>
-        <NavUser user={data.user} />
+        <NavUser />
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

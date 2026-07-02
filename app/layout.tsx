@@ -1,8 +1,22 @@
 import type { Metadata } from "next"
+import { ClerkProvider } from "@clerk/nextjs"
+import { shadcn } from "@clerk/ui/themes"
 import { cookies } from "next/headers"
 import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { AppProviders } from "@/components/app-providers"
+
+function getRequiredEnv(name: "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY" | "CLERK_SECRET_KEY") {
+  const value = process.env[name]
+
+  if (!value) {
+    throw new Error(
+      `Missing required Clerk environment variable: ${name}. Define it in .env.local before rendering auth routes.`
+    )
+  }
+
+  return value
+}
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,6 +38,8 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const clerkPublishableKey = getRequiredEnv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY")
+  getRequiredEnv("CLERK_SECRET_KEY")
   const cookieStore = await cookies()
   const themeCookie = cookieStore.get("theme")?.value
   const initialThemeClass =
@@ -36,7 +52,14 @@ export default async function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
-        <AppProviders>{children}</AppProviders>
+        <ClerkProvider
+          publishableKey={clerkPublishableKey}
+          signInUrl="/sign-in"
+          signUpUrl="/sign-up"
+          appearance={{ theme: shadcn }}
+        >
+          <AppProviders>{children}</AppProviders>
+        </ClerkProvider>
       </body>
     </html>
   )

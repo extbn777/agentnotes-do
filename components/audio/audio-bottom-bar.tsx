@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/alert-dialog"
 import { MicSelector } from "@/components/ui/mic-selector"
 import { LiveWaveform } from "@/components/ui/live-waveform"
-import { Separator } from "@/components/ui/separator"
 import { Disc, Pause, Play, Trash2, Sparkles, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useTranscribe } from "@/lib/hooks/useTranscribe"
@@ -47,6 +46,7 @@ export function AudioBottomBar({
   onTranscriptionError,
   disabled = false,
 }: AudioBottomBarProps) {
+  const actionButtonClassName = "h-9 w-9 rounded-md hover:bg-accent"
   const [selectedDevice, setSelectedDevice] = useState<string>("")
   const [isMuted, setIsMuted] = useState(false)
   const [state, setState] = useState<RecordingState>("idle")
@@ -320,15 +320,14 @@ export function AudioBottomBar({
 
         {/* Controls */}
         <div className="flex w-full flex-wrap items-center justify-center gap-1 md:w-auto">
-          <MicSelector
-            value={selectedDevice}
-            onValueChange={setSelectedDevice}
-            muted={isMuted}
-            onMutedChange={setIsMuted}
-            disabled={state === "recording" || state === "paused" || state === "loading" || disabled}
-          />
-          <Separator orientation="vertical" className="mx-1 -my-2.5" />
-          <div className="flex">
+          <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border/60 bg-background/80 p-1 shadow-sm">
+            <MicSelector
+              value={selectedDevice}
+              onValueChange={setSelectedDevice}
+              muted={isMuted}
+              onMutedChange={setIsMuted}
+              disabled={state === "recording" || state === "paused" || state === "loading" || disabled}
+            />
             {/* Rec / Pause / Resume */}
             {state === "idle" && (
               <Button
@@ -338,6 +337,7 @@ export function AudioBottomBar({
                 disabled={isMuted || disabled}
                 aria-label="Grabar"
                 title="Iniciar grabación"
+                className={actionButtonClassName}
               >
                 <Disc className="size-5" />
               </Button>
@@ -349,6 +349,7 @@ export function AudioBottomBar({
                 onClick={pauseRecording}
                 aria-label="Pausar"
                 title="Pausar grabación"
+                className={actionButtonClassName}
               >
                 <Pause className="size-5" />
               </Button>
@@ -360,6 +361,7 @@ export function AudioBottomBar({
                 onClick={resumeRecording}
                 aria-label="Continuar"
                 title="Continuar grabación"
+                className={actionButtonClassName}
               >
                 <Play className="size-5" />
               </Button>
@@ -374,6 +376,7 @@ export function AudioBottomBar({
                 aria-label="Reproducir"
                 title="Reproducir grabación"
                 disabled={disabled}
+                className={actionButtonClassName}
               >
                 <Disc className="size-5 opacity-50" />
               </Button>
@@ -386,12 +389,11 @@ export function AudioBottomBar({
                 aria-label="Pausar"
                 title="Pausar reproducción"
                 disabled={disabled}
+                className={actionButtonClassName}
               >
                 <Pause className="size-5" />
               </Button>
             )}
-
-            <Separator orientation="vertical" className="mx-1 -my-2.5" />
 
             {/* Delete */}
             <AlertDialog>
@@ -402,6 +404,7 @@ export function AudioBottomBar({
                   disabled={!hasRecording || state === "loading" || state === "transcribing" || disabled}
                   aria-label="Eliminar"
                   title="Eliminar grabación"
+                  className={actionButtonClassName}
                 >
                   <Trash2 className="size-5" />
                 </Button>
@@ -422,8 +425,6 @@ export function AudioBottomBar({
               </AlertDialogContent>
             </AlertDialog>
 
-            <Separator orientation="vertical" className="mx-1 -my-2.5" />
-
             {/* Transcription trigger (Sparkles) */}
             <Button
               variant="ghost"
@@ -432,7 +433,10 @@ export function AudioBottomBar({
               disabled={!hasRecording || disabled || state === "loading" || isTranscribing}
               aria-label="Transcribir"
               title={state === "recording" || state === "paused" ? "Finalizar y transcribir con IA" : "Iniciar transcripción con IA"}
-              className="text-amber-500 hover:text-amber-600 dark:hover:text-amber-400"
+              className={cn(
+                actionButtonClassName,
+                "text-amber-500 hover:text-amber-600 dark:hover:text-amber-400"
+              )}
             >
               {isTranscribing ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" />}
             </Button>

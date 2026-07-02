@@ -89,9 +89,9 @@ export function MicSelector({
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          size="sm"
+          size="default"
           className={cn(
-            "hover:bg-accent flex w-40 min-w-0 shrink cursor-pointer items-center gap-1.5 sm:w-48",
+            "h-9 w-40 min-w-0 shrink cursor-pointer items-center gap-1.5 rounded-md px-2.5 hover:bg-accent sm:w-48",
             className
           )}
           disabled={loading || disabled}
@@ -133,12 +133,12 @@ export function MicSelector({
             <div className="flex items-center gap-2 p-2">
               <Button
                 variant="ghost"
-                size="sm"
+                size="default"
                 onClick={(e) => {
                   e.preventDefault()
                   toggleMute()
                 }}
-                className="h-8 gap-2"
+                className="h-9 rounded-md px-2.5 hover:bg-accent"
               >
                 {isMuted ? (
                   <MicOff className="h-4 w-4" />

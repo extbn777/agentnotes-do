@@ -1,5 +1,6 @@
 export const runtime = 'nodejs'
 
+import { auth } from '@clerk/nextjs/server'
 import { DeleteObjectCommand, GetObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -40,6 +41,12 @@ export async function POST(request: NextRequest) {
   let objectKey: string | null = null
 
   try {
+    const { userId } = await auth()
+
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     validateBAMLEnvironment()
     const payload = transcribeSchema.parse(await request.json())
     const s3 = createS3Client()
